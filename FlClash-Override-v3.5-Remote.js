@@ -41,6 +41,7 @@
 // 28. Muse DNS 策略补齐，相关域名解析走代理 DNS
 // 29. Emby 组新增 feimu.tv（SenPlayer 用的站；此前掉到 MATCH 走漏网之鱼、经香港 NAT，流量 0B/s 不通）
 // 30. Google 组新增 google.com.hk、google.de、google.co.jp、google.com.sg（各国 Google 域名；此前只认 google.com，google.com.hk 掉到 MATCH 走国际网站、经阿里云-443-NAT，Google 搜索闪回首页不通；德国节点下 google.de 同理）
+// 31. Google 组新增 dns.google（此前不在 Google 名单，只在 DNS 配置里当 DoH 服务器走地区节点，拿它测出口测到的是地区节点的出口；加进 Google 组后走 Google 组节点）
 //
 // 注：地区节点按用户要求保持扁平单组（简洁优先），不做地区子分组，
  * REGION_MAP 仅作节点地区备忘保留。
@@ -452,6 +453,7 @@ function main(config) {
       "google.de",
       "google.co.jp",
       "google.com.sg",
+      "dns.google",
       "googleapis.com",
       "gstatic.com",
       "googleusercontent.com",
