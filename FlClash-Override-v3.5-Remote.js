@@ -1,5 +1,5 @@
 /**
- * Mihomo / FlClash Override v3.5.9
+ * Mihomo / FlClash Override v3.5.10
  *
  * 黑白极简几何风格
  *
@@ -44,6 +44,7 @@
 // 31. Google 组新增 dns.google（此前不在 Google 名单，只在 DNS 配置里当 DoH 服务器走地区节点，拿它测出口测到的是地区节点的出口；加进 Google 组后走 Google 组节点）
 // 32. PayPal 组新增 DIRECT 选项并默认直连（PayPal 经代理节点易触发风控，直连走联通出口更稳；组内仍可手动切回节点）
 // 33. PlayStation 组新增（索尼/PSN 域名：playstation.com、playstation.net、playstation.org、sonyentertainmentnetwork.com、sony.com、sie.com），组内加 DIRECT 并放第一位（默认直连；PSN 登录需走节点时组内手动切地区节点/单个节点）
+// 34. 拦截谷歌辅助定位上报接口 location.googleapis.com（防送中；安卓后台汇报 Wi-Fi/基站定位走这个接口，放业务规则之前避免被 Google 组接走；不屏蔽 clients3.google.com，安卓连通性检测和 Play 下载依赖它）
 //
 // 注：地区节点按用户要求保持扁平单组（简洁优先），不做地区子分组，
  * REGION_MAP 仅作节点地区备忘保留。
@@ -813,6 +814,12 @@ function main(config) {
   // FCM 排在广告之前，防止推送域名被广告名单误伤）
   rules.push("RULE-SET,reject," + GROUP.adblock);
   rules.push("RULE-SET,ads-meta," + GROUP.adblock);
+
+  // 谷歌辅助定位上报接口拦截（防送中）：
+  // 安卓后台向 Google 汇报 Wi-Fi/基站辅助定位走 location.googleapis.com，
+  // 放在业务规则之前，避免被 Google 组的 googleapis.com 先接走；
+  // 注意不要屏蔽 clients3.google.com（安卓连通性检测和 Play 下载依赖它）
+  rules.push("DOMAIN,location.googleapis.com,REJECT");
 
   // Google Play 特定规则
   [
