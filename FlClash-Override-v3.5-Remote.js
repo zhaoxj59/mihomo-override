@@ -1,5 +1,5 @@
 /**
- * Mihomo / FlClash Override v3.5.10
+ * Mihomo / FlClash Override v3.5.11
  *
  * 黑白极简几何风格
  *
@@ -45,6 +45,7 @@
 // 32. PayPal 组新增 DIRECT 选项并默认直连（PayPal 经代理节点易触发风控，直连走联通出口更稳；组内仍可手动切回节点）
 // 33. PlayStation 组新增（索尼/PSN 域名：playstation.com、playstation.net、playstation.org、sonyentertainmentnetwork.com、sony.com、sie.com），组内加 DIRECT 并放第一位（默认直连；PSN 登录需走节点时组内手动切地区节点/单个节点）
 // 34. 拦截谷歌辅助定位上报接口 location.googleapis.com（防送中；安卓后台汇报 Wi-Fi/基站定位走这个接口，放业务规则之前避免被 Google 组接走；不屏蔽 clients3.google.com，安卓连通性检测和 Play 下载依赖它）
+// 35. Apple 组新增 DIRECT 并放第一位（默认直连；App Store/iCloud 国内直连更稳，组内仍可手动切回地区节点/单个节点）
 //
 // 注：地区节点按用户要求保持扁平单组（简洁优先），不做地区子分组，
  * REGION_MAP 仅作节点地区备忘保留。
@@ -536,12 +537,12 @@ function main(config) {
     icon: ICONS.region
   };
 
-  // PayPal / PlayStation 组单独加 DIRECT 并放第一位（默认直连）：
-  // PayPal 经代理节点易触发风控，直连走本地出口更稳；PlayStation 在家局域网串流走直连，PSN 登录需走节点时组内手动切地区节点/单个节点
+  // PayPal / PlayStation / Apple 组单独加 DIRECT 并放第一位（默认直连）：
+  // PayPal 经代理节点易触发风控，直连走本地出口更稳；PlayStation 在家局域网串流走直连，PSN 登录需走节点时组内手动切地区节点/单个节点；Apple 服务（App Store/iCloud）国内直连更稳，需走节点时组内手动切
   const serviceGroups = Object.keys(SERVICES).map(name => ({
     name: name,
     type: "select",
-    proxies: name === "PayPal" || name === "PlayStation"
+    proxies: name === "PayPal" || name === "PlayStation" || name === "Apple"
       ? ["DIRECT", GROUP.region, ...proxyNames]
       : [
           GROUP.region,
