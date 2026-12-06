@@ -57,6 +57,12 @@
       - OC-Proxy
       - PROXY
       - DIRECT
+  - name: OC-Apple
+    type: select
+    proxies:
+      - DIRECT
+      - OC-Proxy
+      - PROXY
   - name: OC-Ads
     type: select
     proxies:
@@ -161,6 +167,15 @@
   - DOMAIN-SUFFIX,ibytedtos.com,OC-Social
   - DOMAIN-SUFFIX,musical.ly,OC-Social
   - DOMAIN-SUFFIX,ttwstatic.com,OC-Social
+  - DOMAIN-SUFFIX,apple.com,OC-Apple
+  - DOMAIN-SUFFIX,icloud.com,OC-Apple
+  - DOMAIN-SUFFIX,icloud-content.com,OC-Apple
+  - DOMAIN-SUFFIX,mzstatic.com,OC-Apple
+  - DOMAIN-SUFFIX,apple-cloudkit.com,OC-Apple
+  - DOMAIN-SUFFIX,apple-dns.net,OC-Apple
+  - DOMAIN-SUFFIX,itunes.com,OC-Apple
+  - DOMAIN-SUFFIX,itunes.apple.com,OC-Apple
+  - DOMAIN-SUFFIX,apps.apple.com,OC-Apple
   - DOMAIN-SUFFIX,github.com,OC-Proxy
   - DOMAIN-SUFFIX,githubusercontent.com,OC-Proxy
   - DOMAIN-SUFFIX,githubassets.com,OC-Proxy
