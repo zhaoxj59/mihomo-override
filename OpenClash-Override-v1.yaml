@@ -106,6 +106,8 @@
   - DOMAIN-SUFFIX,android.clients.google.com,OC-Google
   - DOMAIN-SUFFIX,services.googleapis.cn,OC-Google
   - DOMAIN-SUFFIX,googleapis.cn,OC-Google
+  - DOMAIN-SUFFIX,gvt1.com,OC-Google
+  - DOMAIN-SUFFIX,gvt2.com,OC-Google
   - DOMAIN-SUFFIX,mtalk.google.com,OC-FCM
   - DOMAIN-SUFFIX,alt1-mtalk.google.com,OC-FCM
   - DOMAIN-SUFFIX,alt2-mtalk.google.com,OC-FCM
