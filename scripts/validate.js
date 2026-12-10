@@ -92,7 +92,7 @@ for (const [key, text] of Object.entries(files)) {
 checkYamlOutput('OpenClash', files.openclash, true, false);
 checkYamlOutput('OpenClash YAML mirror', files.openclashYaml, true, false);
 checkYamlOutput('3x-ui', files.xui, false, false);
-checkYamlOutput('Gonzalez', files.gonzalez, false, true);
+checkYamlOutput('Gonzalez', files.gonzalez, true, true);
 if (files.openclash.replace(/^\[YAML\]\s*\n/, '') !== files.openclashYaml) fail('OpenClash .conf and .yaml payloads differ');
 if (files.xui.includes('[YAML]')) fail('3x-ui output must be a plain YAML fragment');
 
