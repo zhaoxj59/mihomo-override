@@ -15,6 +15,6 @@ jobs:
       - run: npm run build
       - run: npm run check
       - name: Validate YAML syntax
-        run: ruby -e 'require "yaml"; ARGV.each { |p| s = File.read(p).sub(/\\A\\[YAML\\]\\s*\\n/, ""); YAML.safe_load(s, aliases: false) }' OpenClash-Override-v4.0.conf OpenClash-Override-v4.0.yaml 3x-ui-global-routing-v4.0.yaml gonzalez_overwrite_noicon-v4.0.conf
+        run: ruby -e 'require "yaml"; ARGV.each { |p| s = File.read(p); s = s.sub("[YAML]\\n", "") if s.start_with?("[YAML]\\n"); YAML.safe_load(s, aliases: false) }' OpenClash-Override-v4.0.conf OpenClash-Override-v4.0.yaml 3x-ui-global-routing-v4.0.yaml gonzalez_overwrite_noicon-v4.0.conf
       - name: Ensure generated artifacts are up to date
         run: git diff --exit-code
