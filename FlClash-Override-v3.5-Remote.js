@@ -1,5 +1,5 @@
 /**
- * Mihomo / FlClash Override v3.5.11
+ * Mihomo / FlClash Override v3.5.12
  *
  * 黑白极简几何风格
  *
@@ -46,6 +46,7 @@
 // 33. PlayStation 组新增（索尼/PSN 域名：playstation.com、playstation.net、playstation.org、sonyentertainmentnetwork.com、sony.com、sie.com），组内加 DIRECT 并放第一位（默认直连；PSN 登录需走节点时组内手动切地区节点/单个节点）
 // 34. 拦截谷歌辅助定位上报接口 location.googleapis.com（防送中；安卓后台汇报 Wi-Fi/基站定位走这个接口，放业务规则之前避免被 Google 组接走；不屏蔽 clients3.google.com，安卓连通性检测和 Play 下载依赖它）
 // 35. Apple 组新增 DIRECT 并放第一位（默认直连；App Store/iCloud 国内直连更稳，组内仍可手动切回地区节点/单个节点）
+// 36. 所有业务策略组新增 DIRECT 可选项（其余组 DIRECT 追加在末尾，默认仍为地区节点组，手动可切直连；FCM、Muse 组同样追加 DIRECT；PayPal/PlayStation/Apple 的 DIRECT 在首位保持不变）
 //
 // 注：地区节点按用户要求保持扁平单组（简洁优先），不做地区子分组，
  * REGION_MAP 仅作节点地区备忘保留。
@@ -539,6 +540,7 @@ function main(config) {
 
   // PayPal / PlayStation / Apple 组单独加 DIRECT 并放第一位（默认直连）：
   // PayPal 经代理节点易触发风控，直连走本地出口更稳；PlayStation 在家局域网串流走直连，PSN 登录需走节点时组内手动切地区节点/单个节点；Apple 服务（App Store/iCloud）国内直连更稳，需走节点时组内手动切
+  // 其余业务组 DIRECT 追加在末尾（默认仍为地区节点组，手动可切直连）
   const serviceGroups = Object.keys(SERVICES).map(name => ({
     name: name,
     type: "select",
@@ -546,7 +548,8 @@ function main(config) {
       ? ["DIRECT", GROUP.region, ...proxyNames]
       : [
           GROUP.region,
-          ...proxyNames
+          ...proxyNames,
+          "DIRECT"
         ],
     icon: ICONS[name] || ICONS.region
   }));
@@ -557,7 +560,8 @@ function main(config) {
     proxies: [
       "Google",
       GROUP.region,
-      ...proxyNames
+      ...proxyNames,
+      "DIRECT"
     ],
     icon: ICONS.fcm
   };
@@ -565,7 +569,7 @@ function main(config) {
   const museGroup = {
     name: MUSE_GROUP,
     type: "select",
-    proxies: [GROUP.region, ...proxyNames],
+    proxies: [GROUP.region, ...proxyNames, "DIRECT"],
     icon: ICONS.Meta
   };
 
