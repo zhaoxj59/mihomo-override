@@ -28,8 +28,8 @@ for (const domain of core.special.rejectExact) expected.set(domain, 'REJECT');
 function parseDomainRules(lines) {
  const map = new Map();
  for (const line of lines) {
-  const m = line.match(/^\s*-\s*(DOMAIN(?:-SUFFIX)?),([^,\s]+),([^,\s]+)/);
-  if (m) map.set(m[2], m[3]);
+  const m = line.match(/^\\s*-\\s*(DOMAIN(?:-SUFFIX)?),([^,]+),(.+)$/);
+  if (m) map.set(m[2].trim(), m[3].trim());
  }
  return map;
 }
@@ -37,10 +37,13 @@ function parseGroups(text) {
  return new Set([...text.matchAll(/^\s*-\s*name:\s*"([^"]+)"\s*$/gm)].map(m => m[1]));
 }
 function parseProviders(text) {
- const start = text.search(/^\+?rule-providers:\s*$/m);
- const end = text.search(/^\+?(?:proxy-groups|rules):\s*$/m);
+ const start = text.search(/^\\+?rule-providers:\\s*$/m);
+ if (start < 0) return new Set();
+ const rest = text.slice(start);
+ const end = rest.search(/^\\+?(?:proxy-groups|rules):\\s*$/m);
+ if (end < 0) return new Set();
  if (start < 0 || end < 0 || end <= start) return new Set();
- return new Set([...text.slice(start,end).matchAll(/^\s{2}"([^"]+)":\s*$/gm)].map(m => m[1]));
+ return new Set([...rest.slice(0,end).matchAll(/^\\s{2}\"([^\"]+)\":\\s*$/gm)].map(m => m[1]));
 }
 function parseRouteLines(text) {
  const start = text.search(/^\+?rules:\s*$/m);
@@ -50,7 +53,7 @@ function checkYamlOutput(key, text, isOpenClash, noIcons) {
  const groups = parseGroups(text);
  const providersFound = parseProviders(text);
  const prefix = isOpenClash ? 'V4-' : '';
- const expectedGroups = [...serviceNames.map(n => prefix + (id[n] || n)), prefix+'Region', prefix+'FCM', prefix+'Muse', prefix+'Domestic', prefix+'International', prefix+'Fallback', prefix+'Ads'];
+ const expectedGroups = isOpenClash ? [...serviceNames.map(n => id[n] || n), id['地区节点'], id['FCM 推送'], id['Muse专用'], id['国内网站'], id['国际网站'], id['漏网之鱼'], id['广告拦截']] : [...serviceNames, '地区节点', 'FCM 推送', 'Muse专用', '国内网站', '国际网站', '漏网之鱼', '广告拦截'];
  for (const g of expectedGroups) if (!groups.has(g)) fail(key + ': missing group ' + g);
  for (const p of Object.keys(providers)) if (!providersFound.has(prefix + p)) fail(key + ': missing rule provider ' + prefix + p);
  const domainMap = parseDomainRules(parseRouteLines(text));
