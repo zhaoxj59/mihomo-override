@@ -44,7 +44,7 @@ Apple、PayPal、PlayStation 默认 DIRECT，但仍可在策略组中手动切�
 
 - FlClash 输出包含 Fake-IP DNS、DoH 策略和 TUN DNS 劫持设置。
 - OpenClash、3x-ui 与 Gonzalez 输出只管理各自支持的策略组、规则集和规则；DNS / TUN 仍由各自基础配置负责。
-- OpenClash v4 使用 V4- 前缀的策略组和规则集，避免与订阅中同名项目冲突，并通过 include-all-proxies 纳入节点，不依赖外部 Proxy / PROXY 组名。
+- OpenClash 与 Gonzalez v4 使用 V4- 前缀的策略组和规则集，避免与订阅中同名项目冲突，并通过 include-all-proxies 纳入节点，不依赖外部 Proxy / PROXY 组名。
 - Gonzalez 保留无图标输出，避免部分控制面板无法渲染 data URI SVG。
 
 ## 安全注意
