@@ -42,7 +42,6 @@ function parseProviders(text) {
  const rest = text.slice(start);
  const end = rest.search(/^\\+?(?:proxy-groups|rules):\\s*$/m);
  if (end < 0) return new Set();
- if (start < 0 || end < 0 || end <= start) return new Set();
  return new Set([...rest.slice(0,end).matchAll(/^\\s{2}\"([^\"]+)\":\\s*$/gm)].map(m => m[1]));
 }
 function parseRouteLines(text) {
