@@ -87,7 +87,7 @@ function checkYamlOutput(key, text, isOpenClash, noIcons) {
 
 for (const [key, text] of Object.entries(files)) {
  for (const d of [...core.special.fcm, ...core.special.muse, ...core.special.googlePlay, ...core.special.rejectExact, ...serviceDomains]) if (!text.includes(d)) fail(key + ': missing domain string ' + d);
- if (text.includes('__SERVICES_JSON__') || text.includes('__FCM_JSON__') || text.includes('__MUSE_JSON__')) fail(key + ': unresolved template placeholder');
+ if (text.includes('__SERVICES_JSON__') || text.includes('__FCM_JSON__') || text.includes('__MUSE_JSON__') || text.includes('__RULE_ORDER_JSON__')) fail(key + ': unresolved template placeholder');
 }
 checkYamlOutput('OpenClash', files.openclash, true, false);
 checkYamlOutput('OpenClash YAML mirror', files.openclashYaml, true, false);
