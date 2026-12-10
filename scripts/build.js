@@ -121,9 +121,9 @@ function renderOpenclash() {
   return yaml;
 }
 function renderGonzalez() {
-  const groups = renderGroups(makeGroups(), 'gonzalez');
-  const p = renderProviders('gonzalez');
-  const r = renderRouteBlock('gonzalez');
+  const groups = renderGroups(makeGroups(), 'openclash');
+  const p = renderProviders('openclash');
+  const r = renderRouteBlock('openclash');
   return '# Gonzalez OpenClash no-icon override v4.0.0\n' +
     '# Generated from the same core as FlClash / OpenClash / 3x-ui.\n' +
     '# DNS/TUN remain managed by the base profile.\n\n' +
