@@ -64,28 +64,47 @@ function renderRules(mode) {
   const oc = mode === 'openclash';
   const target = (n) => oc ? openclashName(n) : n;
   const provider = (n) => oc ? 'V4-' + n : n;
-  const rules = ['RULE-SET,' + provider('private') + ',DIRECT'];
-  for (const d of special.fcm) rules.push('DOMAIN-SUFFIX,' + d + ',' + target('FCM 推送'));
-  rules.push('RULE-SET,' + provider('reject') + ',' + target('广告拦截'));
-  rules.push('RULE-SET,' + provider('ads-meta') + ',' + target('广告拦截'));
-  for (const d of special.rejectExact) rules.push('DOMAIN,' + d + ',REJECT');
-  for (const d of special.googlePlay) rules.push('DOMAIN-SUFFIX,' + d + ',' + target('Google'));
-  for (const d of special.muse) rules.push('DOMAIN-SUFFIX,' + d + ',' + target('Muse专用'));
-  for (const [name, domains] of Object.entries(services)) for (const d of domains) rules.push('DOMAIN-SUFFIX,' + d + ',' + target(name));
-  rules.push('RULE-SET,' + provider('icloud') + ',' + target('Apple'));
-  rules.push('RULE-SET,' + provider('apple') + ',DIRECT');
-  rules.push('RULE-SET,' + provider('google') + ',' + target('Google'));
-  rules.push('RULE-SET,' + provider('telegramcidr') + ',' + target('Telegram') + ',no-resolve');
-  rules.push('RULE-SET,' + provider('direct') + ',' + target('国内网站'));
-  rules.push('RULE-SET,' + provider('geosite-cn') + ',' + target('国内网站'));
-  rules.push('RULE-SET,' + provider('cncidr') + ',' + target('国内网站'));
-  rules.push('RULE-SET,' + provider('lancidr') + ',DIRECT,no-resolve');
-  rules.push('RULE-SET,' + provider('applications') + ',DIRECT');
-  rules.push('RULE-SET,' + provider('proxy') + ',' + target('国际网站'));
-  rules.push('RULE-SET,' + provider('gfw') + ',' + target('国际网站'));
-  rules.push('RULE-SET,' + provider('tld-not-cn') + ',' + target('国际网站'));
-  rules.push('GEOIP,CN,' + target('国内网站'));
-  rules.push('MATCH,' + target('漏网之鱼'));
+  const rules = [];
+  const builders = {
+    private: () => rules.push('RULE-SET,' + provider('private') + ',DIRECT'),
+    fcm: () => special.fcm.forEach(d => rules.push('DOMAIN-SUFFIX,' + d + ',' + target('FCM 推送'))),
+    ads: () => {
+      rules.push('RULE-SET,' + provider('reject') + ',' + target('广告拦截'));
+      rules.push('RULE-SET,' + provider('ads-meta') + ',' + target('广告拦截'));
+    },
+    rejectExact: () => special.rejectExact.forEach(d => rules.push('DOMAIN,' + d + ',REJECT')),
+    googlePlay: () => special.googlePlay.forEach(d => rules.push('DOMAIN-SUFFIX,' + d + ',' + target('Google'))),
+    muse: () => special.muse.forEach(d => rules.push('DOMAIN-SUFFIX,' + d + ',' + target('Muse专用'))),
+    services: () => {
+      for (const [name, domains] of Object.entries(services)) for (const d of domains) rules.push('DOMAIN-SUFFIX,' + d + ',' + target(name));
+    },
+    appleSets: () => {
+      rules.push('RULE-SET,' + provider('icloud') + ',' + target('Apple'));
+      rules.push('RULE-SET,' + provider('apple') + ',DIRECT');
+    },
+    googleSet: () => rules.push('RULE-SET,' + provider('google') + ',' + target('Google')),
+    telegramCidr: () => rules.push('RULE-SET,' + provider('telegramcidr') + ',' + target('Telegram') + ',no-resolve'),
+    domesticSets: () => {
+      rules.push('RULE-SET,' + provider('direct') + ',' + target('国内网站'));
+      rules.push('RULE-SET,' + provider('geosite-cn') + ',' + target('国内网站'));
+      rules.push('RULE-SET,' + provider('cncidr') + ',' + target('国内网站'));
+    },
+    lanAndApplications: () => {
+      rules.push('RULE-SET,' + provider('lancidr') + ',DIRECT,no-resolve');
+      rules.push('RULE-SET,' + provider('applications') + ',DIRECT');
+    },
+    internationalSets: () => {
+      rules.push('RULE-SET,' + provider('proxy') + ',' + target('国际网站'));
+      rules.push('RULE-SET,' + provider('gfw') + ',' + target('国际网站'));
+      rules.push('RULE-SET,' + provider('tld-not-cn') + ',' + target('国际网站'));
+    },
+    geoipCn: () => rules.push('GEOIP,CN,' + target('国内网站')),
+    match: () => rules.push('MATCH,' + target('漏网之鱼'))
+  };
+  for (const section of core.ruleOrder) {
+    if (typeof builders[section] !== 'function') throw new Error('Unknown rule-order section: ' + section);
+    builders[section]();
+  }
   return rules;
 }
 function renderRouteBlock(mode) {
@@ -98,7 +117,8 @@ function renderFlclash() {
   s = s.replace('__FCM_JSON__', JSON.stringify(special.fcm));
   s = s.replace('__MUSE_JSON__', JSON.stringify(special.muse));
   s = s.replace('__GOOGLE_PLAY_JSON__', JSON.stringify(special.googlePlay));
-  if (s.includes('__SERVICES_JSON__') || s.includes('__FCM_JSON__')) throw new Error('FlClash template placeholder was not replaced');
+  s = s.replace('__RULE_ORDER_JSON__', JSON.stringify(core.ruleOrder));
+  if (s.includes('__SERVICES_JSON__') || s.includes('__FCM_JSON__') || s.includes('__RULE_ORDER_JSON__')) throw new Error('FlClash template placeholder was not replaced');
   return s;
 }
 function render3xui() {
