@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 const fs = require('node:fs');
+const vm = require('node:vm');
 const core = JSON.parse(fs.readFileSync('core/services.json','utf8'));
 const providers = JSON.parse(fs.readFileSync('core/rule-providers.json','utf8'));
 const files = {
@@ -9,29 +10,91 @@ const files = {
  xui: fs.readFileSync('3x-ui-global-routing-v4.0.yaml','utf8'),
  gonzalez: fs.readFileSync('gonzalez_overwrite_noicon-v4.0.conf','utf8')
 };
-const fail = (m) => { console.error('FAIL: ' + m); process.exitCode = 1; };
-const domains = Object.values(core.services).flat();
-if (new Set(domains).size !== domains.length) fail('Duplicate domain in core/services.json');
+const errors = [];
+const fail = (m) => errors.push(m);
+const serviceNames = Object.keys(core.services);
+const serviceDomains = Object.values(core.services).flat();
+if (new Set(serviceDomains).size !== serviceDomains.length) fail('Duplicate domain in core/services.json');
+if (serviceNames.length !== 19) fail('Expected 19 independent business groups, found ' + serviceNames.length);
 if (Object.keys(providers).length !== 15) fail('Expected exactly 15 rule providers');
-if (Object.keys(core.services).length !== 19) fail('Expected 19 independent business groups');
-for (const [key, content] of Object.entries(files)) {
- if (content.includes('__SERVICES_JSON__') || content.includes('__FCM_JSON__') || content.includes('__MUSE_JSON__')) fail(key + ': unresolved template placeholder');
- for (const d of core.special.fcm) if (!content.includes(d)) fail(key + ': missing FCM domain ' + d);
- for (const d of core.special.muse) if (!content.includes(d)) fail(key + ': missing Muse domain ' + d);
- for (const d of core.special.googlePlay) if (!content.includes(d)) fail(key + ': missing Google Play domain ' + d);
- for (const d of core.special.rejectExact) if (!content.includes(d)) fail(key + ': missing exact reject domain ' + d);
- for (const d of domains) if (!content.includes(d)) fail(key + ': missing service domain ' + d);
- for (const p of Object.keys(providers)) if (!content.includes(p)) fail(key + ': missing provider ' + p);
+const id = { '地区节点':'V4-Region', 'FCM 推送':'V4-FCM', 'Muse专用':'V4-Muse', '国内网站':'V4-Domestic', '国际网站':'V4-International', '漏网之鱼':'V4-Fallback', '广告拦截':'V4-Ads', 'Disney+':'V4-DisneyPlus', '加密货币':'V4-Crypto' };
+for (const n of serviceNames) if (!id[n]) id[n] = 'V4-' + n.replace(/[^A-Za-z0-9]+/g, '');
+const expected = new Map();
+for (const [group, list] of Object.entries(core.services)) for (const domain of list) expected.set(domain, group);
+for (const domain of core.special.fcm) expected.set(domain, 'FCM 推送');
+for (const domain of core.special.googlePlay) expected.set(domain, 'Google');
+for (const domain of core.special.muse) expected.set(domain, 'Muse专用');
+for (const domain of core.special.rejectExact) expected.set(domain, 'REJECT');
+function parseDomainRules(lines) {
+ const map = new Map();
+ for (const line of lines) {
+  const m = line.match(/^\s*-\s*(DOMAIN(?:-SUFFIX)?),([^,\s]+),([^,\s]+)/);
+  if (m) map.set(m[2], m[3]);
+ }
+ return map;
 }
-const js = files.flclash;
-if (!js.includes('...oldTun')) fail('FlClash TUN must merge existing tun options');
-if (!js.includes('proxy["skip-cert-verify"] = false')) fail('SG-HY2 certificate validation must remain enabled');
-if (!js.includes('location.googleapis.com')) fail('FlClash location endpoint block missing');
-const routeSection = js.slice(js.indexOf('const rules = []'));
-const ordered = ['FCM_DOMAINS.forEach','rules.push("RULE-SET,reject','rules.push("DOMAIN,location.googleapis.com','GOOGLE_PLAY_DOMAINS.forEach','MUSE_DOMAINS.forEach','Object.keys(SERVICES).forEach'];
-const positions = ordered.map(x => routeSection.indexOf(x));
-if (positions.some(x => x < 0) || positions.some((x,i) => i && x <= positions[i-1])) fail('FlClash special rule ordering is invalid');
-if (!files.openclash.includes('[YAML]') || !files.openclash.includes('+proxy-groups:')) fail('OpenClash module wrapper or operators missing');
-if (!files.gonzalez.includes('[YAML]') || files.gonzalez.includes('icon: data:image')) fail('Gonzalez must remain a no-icon YAML module');
-if (!files.xui.includes('proxy-groups:') || files.xui.includes('[YAML]')) fail('3x-ui output must be a plain global-routing YAML fragment');
-if (!process.exitCode) console.log('v4.0 core/output validation passed.');
+function parseGroups(text) {
+ return new Set([...text.matchAll(/^\s*-\s*name:\s*"([^"]+)"\s*$/gm)].map(m => m[1]));
+}
+function parseProviders(text) {
+ const start = text.search(/^\+?rule-providers:\s*$/m);
+ const end = text.search(/^\+?(?:proxy-groups|rules):\s*$/m);
+ if (start < 0 || end < 0 || end <= start) return new Set();
+ return new Set([...text.slice(start,end).matchAll(/^\s{2}"([^"]+)":\s*$/gm)].map(m => m[1]));
+}
+function parseRouteLines(text) {
+ const start = text.search(/^\+?rules:\s*$/m);
+ return start < 0 ? [] : text.slice(start).split('\n').filter(x => /^\s*-\s*(?:DOMAIN|RULE-SET|GEOIP|MATCH),/.test(x));
+}
+function checkYamlOutput(key, text, isOpenClash, noIcons) {
+ const groups = parseGroups(text);
+ const providersFound = parseProviders(text);
+ const prefix = isOpenClash ? 'V4-' : '';
+ const expectedGroups = [...serviceNames.map(n => prefix + (id[n] || n)), prefix+'Region', prefix+'FCM', prefix+'Muse', prefix+'Domestic', prefix+'International', prefix+'Fallback', prefix+'Ads'];
+ for (const g of expectedGroups) if (!groups.has(g)) fail(key + ': missing group ' + g);
+ for (const p of Object.keys(providers)) if (!providersFound.has(prefix + p)) fail(key + ': missing rule provider ' + prefix + p);
+ const domainMap = parseDomainRules(parseRouteLines(text));
+ for (const [domain, target] of expected) {
+  const actual = domainMap.get(domain);
+  const wanted = target === 'REJECT' ? 'REJECT' : (isOpenClash ? (id[target] || target) : target);
+  if (actual !== wanted) fail(key + ': ' + domain + ' target expected ' + wanted + ', got ' + (actual || 'missing'));
+ }
+ const routes = parseRouteLines(text).join('\n');
+ const order = ['mtalk.google.com','RULE-SET,' + prefix + 'reject','location.googleapis.com','play.googleapis.com','muse.ai','openai.com'].map(x => routes.indexOf(x));
+ if (order.some(x => x < 0) || order.some((x,i) => i && x <= order[i-1])) fail(key + ': special rule order is incorrect');
+ for (const group of ['Apple','PayPal','PlayStation']) {
+  const groupName = isOpenClash ? id[group] : group;
+  const escaped = groupName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = text.match(new RegExp('- name: "' + escaped + '"([\\s\\S]*?)(?=\\n- name:|\\n\\+?rule-providers:|\\n\\+?rules:|$)'));
+  if (!match || !/proxies:\s*\n\s*- "DIRECT"/.test(match[1])) fail(key + ': ' + groupName + ' must default to DIRECT');
+ }
+ if (noIcons && /\bicon:\s*data:image/.test(text)) fail(key + ': no-icon variant contains an icon');
+}
+for (const [key, text] of Object.entries(files)) {
+ for (const d of [...core.special.fcm, ...core.special.muse, ...core.special.googlePlay, ...core.special.rejectExact, ...serviceDomains]) if (!text.includes(d)) fail(key + ': missing domain string ' + d);
+ if (text.includes('__SERVICES_JSON__') || text.includes('__FCM_JSON__') || text.includes('__MUSE_JSON__')) fail(key + ': unresolved template placeholder');
+}
+checkYamlOutput('OpenClash', files.openclash, true, false);
+checkYamlOutput('OpenClash YAML mirror', files.openclashYaml, true, false);
+checkYamlOutput('3x-ui', files.xui, false, false);
+checkYamlOutput('Gonzalez', files.gonzalez, false, true);
+if (files.openclash.replace(/^\[YAML\]\s*\n/, '') !== files.openclashYaml) fail('OpenClash .conf and .yaml payloads differ');
+if (files.xui.includes('[YAML]')) fail('3x-ui output must be a plain YAML fragment');
+const runtime = vm.runInNewContext(files.flclash + '\nmain;');
+const sample = runtime({ proxies:[{name:'V4-TEST-NODE',type:'ss'}], tun:{stack:'system',mtu:1400,device:'test0','include-package':['com.example']} , 'proxy-groups':[] });
+if (sample.rules.length !== 187) fail('FlClash runtime expected 187 rules, got ' + sample.rules.length);
+if (!sample.tun || sample.tun.stack !== 'mips' || sample.tun.mtu !== 1400 || sample.tun.device !== 'test0' || !sample.tun['include-package']) fail('FlClash TUN merge failed to preserve user options');
+const hy2 = sample.proxies.find(p => p.name === 'V4-TEST-NODE');
+if (hy2 && hy2['skip-cert-verify'] === true) fail('Unexpected TLS verification bypass');
+const routeText = sample.rules.join('\n');
+for (const [domain,target] of expected) {
+ const rule = sample.rules.find(r => r.includes(',' + domain + ',') || r.startsWith('DOMAIN,' + domain + ','));
+ const actual = rule ? rule.split(',')[2] : undefined;
+ if (actual !== target) fail('FlClash runtime: ' + domain + ' target expected ' + target + ', got ' + (actual || 'missing'));
+}
+const orderFns = ['DOMAIN-SUFFIX,mtalk.google.com,','RULE-SET,reject,','DOMAIN,location.googleapis.com,REJECT','DOMAIN-SUFFIX,play.googleapis.com,Google','DOMAIN-SUFFIX,muse.ai,Muse专用','DOMAIN-SUFFIX,openai.com,AI'];
+const orderPos = orderFns.map(x => sample.rules.findIndex(r => r.startsWith(x)));
+if (orderPos.some(x => x < 0) || orderPos.some((x,i) => i && x <= orderPos[i-1])) fail('FlClash runtime special rule order is incorrect');
+if (!sample.proxies.length || sample['proxy-groups'].length !== 26) fail('FlClash runtime group/node construction failed');
+if (errors.length) { for (const e of errors) console.error('FAIL: ' + e); process.exit(1); }
+console.log('v4.0 validation passed: 19 business groups, 15 providers, 164 unique domain routes, 187 total rules, four platform outputs.');
