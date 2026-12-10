@@ -44,7 +44,7 @@ function parseProviders(text) {
 }
 function parseRouteLines(text) {
  const start = text.search(/^\+?rules:\s*$/m);
- return start < 0 ? [] : text.slice(start).split('\n').filter(x => /^\s*-\s*(?:DOMAIN|RULE-SET|GEOIP|MATCH),/.test(x));
+ return start < 0 ? [] : text.slice(start).split('\n').filter(x => /^\s*-\s*(?:DOMAIN(?:-SUFFIX)?|RULE-SET|GEOIP|MATCH),/.test(x));
 }
 function checkYamlOutput(key, text, isOpenClash, noIcons) {
  const groups = parseGroups(text);
@@ -63,7 +63,7 @@ function checkYamlOutput(key, text, isOpenClash, noIcons) {
  const routes = routeLines.join('\n');
  const validTargets = new Set([...groups, 'DIRECT', 'REJECT', 'PASS']);
  for (const line of routeLines) {
-  const raw = line.trim().replace(/^-\\s*/, '');
+  const raw = line.trim().replace(/^-/, '');
   const parts = raw.split(',');
   let target;
   if (parts[0] === 'MATCH') target = parts[1];
