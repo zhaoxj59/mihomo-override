@@ -81,10 +81,9 @@ function main(config) {
     config.ipv6 = false;
   }
 
-  // TUN 完整配置（v3.5.6）：直接替换整个 tun 对象，照抄 AIsouler 脚本。
-  // v3.5.5 的“仅未设置时填”不生效：FlClash/订阅已带 tun.stack=system，
-  // “仅未设置”改不掉它，system 栈下 dns-hijack 不劫持，DNS 仍直连联通泄露。
-  // AIsouler 是整段替换、强制 stack=mips 才生效，故照抄整段替换。
+  // v4.0：合并原 TUN 对象，保留 mtu、device、include/exclude package 等用户设置。
+  // 仍强制覆写 DNS 防泄漏所需参数：mips、auto-route、strict-route、auto-redirect、
+  // auto-detect-interface 与 dns-hijack。
   const oldTun =
     config.tun && typeof config.tun === "object"
       ? config.tun
@@ -321,6 +320,7 @@ function main(config) {
   // Muse / Meta AI 独立分流域名
   const MUSE_DOMAINS = __MUSE_JSON__;
   const GOOGLE_PLAY_DOMAINS = __GOOGLE_PLAY_JSON__;
+  const RULE_ORDER = __RULE_ORDER_JSON__;
 
   // ============================================================
   // 八、生成策略组
@@ -605,83 +605,79 @@ function main(config) {
 
   const rules = [];
 
-  // 私有网络
-  rules.push("RULE-SET,private,DIRECT");
+  // 规则顺序由 core/services.json 中的 ruleOrder 统一管理。
+  const RULE_BUILDERS = {
+    private: () => {
+      rules.push("RULE-SET,private,DIRECT");
+    },
+    fcm: () => {
+      FCM_DOMAINS.forEach(domain => {
+        rules.push("DOMAIN-SUFFIX," + domain + "," + FCM_GROUP);
+      });
+    },
+    ads: () => {
+      rules.push("RULE-SET,reject," + GROUP.adblock);
+      rules.push("RULE-SET,ads-meta," + GROUP.adblock);
+    },
+    rejectExact: () => {
+      rules.push("DOMAIN,location.googleapis.com,REJECT");
+    },
+    googlePlay: () => {
+      GOOGLE_PLAY_DOMAINS.forEach(domain => {
+        rules.push("DOMAIN-SUFFIX," + domain + ",Google");
+      });
+    },
+    muse: () => {
+      MUSE_DOMAINS.forEach(domain => {
+        rules.push("DOMAIN-SUFFIX," + domain + "," + MUSE_GROUP);
+      });
+    },
+    services: () => {
+      Object.keys(SERVICES).forEach(serviceName => {
+        SERVICES[serviceName].forEach(domain => {
+          rules.push("DOMAIN-SUFFIX," + domain + "," + serviceName);
+        });
+      });
+    },
+    appleSets: () => {
+      rules.push("RULE-SET,icloud,Apple");
+      rules.push("RULE-SET,apple,DIRECT");
+    },
+    googleSet: () => {
+      rules.push("RULE-SET,google,Google");
+    },
+    telegramCidr: () => {
+      rules.push("RULE-SET,telegramcidr,Telegram,no-resolve");
+    },
+    domesticSets: () => {
+      rules.push("RULE-SET,direct," + GROUP.domestic);
+      rules.push("RULE-SET,geosite-cn," + GROUP.domestic);
+      rules.push("RULE-SET,cncidr," + GROUP.domestic);
+    },
+    lanAndApplications: () => {
+      rules.push("RULE-SET,lancidr,DIRECT,no-resolve");
+      rules.push("RULE-SET,applications,DIRECT");
+    },
+    internationalSets: () => {
+      rules.push("RULE-SET,proxy," + GROUP.international);
+      rules.push("RULE-SET,gfw," + GROUP.international);
+      rules.push("RULE-SET,tld-not-cn," + GROUP.international);
+    },
+    geoipCn: () => {
+      rules.push("GEOIP,CN," + GROUP.domestic);
+    },
+    match: () => {
+      rules.push("MATCH," + GROUP.fallback);
+    }
+  };
 
-  // FCM 推送
-  FCM_DOMAINS.forEach(domain => {
-    rules.push(
-      "DOMAIN-SUFFIX," + domain + "," + FCM_GROUP
-    );
+  RULE_ORDER.forEach(section => {
+    const buildSection = RULE_BUILDERS[section];
+    if (typeof buildSection !== "function") {
+      throw new Error("未知规则顺序分组：" + section);
+    }
+    buildSection();
   });
-
-  // 广告拦截（紧跟 FCM 之后、业务规则之前，避免被业务组先行接走；
-  // FCM 排在广告之前，防止推送域名被广告名单误伤）
-  rules.push("RULE-SET,reject," + GROUP.adblock);
-  rules.push("RULE-SET,ads-meta," + GROUP.adblock);
-
-  // 谷歌辅助定位上报接口拦截（防送中）：
-  // 安卓后台向 Google 汇报 Wi-Fi/基站辅助定位走 location.googleapis.com，
-  // 放在业务规则之前，避免被 Google 组的 googleapis.com 先接走；
-  // 注意不要屏蔽 clients3.google.com（安卓连通性检测和 Play 下载依赖它）
-  rules.push("DOMAIN,location.googleapis.com,REJECT");
-
-  // Google Play 特定规则
-  GOOGLE_PLAY_DOMAINS.forEach(domain => {
-    rules.push(
-      "DOMAIN-SUFFIX," + domain + ",Google"
-    );
-  });
-
-  // Muse 专用规则优先于通用业务规则
-  MUSE_DOMAINS.forEach(domain => {
-    rules.push("DOMAIN-SUFFIX," + domain + "," + MUSE_GROUP);
-  });
-
-  // 业务分流
-  Object.keys(SERVICES).forEach(serviceName => {
-    SERVICES[serviceName].forEach(domain => {
-      rules.push(
-        "DOMAIN-SUFFIX," + domain + "," + serviceName
-      );
-    });
-  });
-
-  // Apple
-  rules.push("RULE-SET,icloud,Apple");
-  rules.push("RULE-SET,apple,DIRECT");
-
-  // Google
-  rules.push("RULE-SET,google,Google");
-
-  // Telegram IP
-  rules.push("RULE-SET,telegramcidr,Telegram,no-resolve");
-
-  // 国内网站（geosite-cn 紧跟 direct 名单补漏；
-  // cncidr 不带 no-resolve，让名单外国内站按解析 IP 兜底直连）
-  rules.push("RULE-SET,direct," + GROUP.domestic);
-  rules.push("RULE-SET,geosite-cn," + GROUP.domestic);
-  rules.push(
-    "RULE-SET,cncidr," + GROUP.domestic
-  );
-
-  // 局域网及应用
-  rules.push("RULE-SET,lancidr,DIRECT,no-resolve");
-  rules.push("RULE-SET,applications,DIRECT");
-
-  // 国际网站
-  rules.push("RULE-SET,proxy," + GROUP.international);
-  rules.push("RULE-SET,gfw," + GROUP.international);
-  rules.push("RULE-SET,tld-not-cn," + GROUP.international);
-
-  // 中国大陆 IP（不带 no-resolve，域名请求也会解析后按 IP 判断）
-  rules.push(
-    "GEOIP,CN," + GROUP.domestic
-  );
-
-  // 兜底
-  rules.push("MATCH," + GROUP.fallback);
-
   config.rules = rules;
 
   // ============================================================
