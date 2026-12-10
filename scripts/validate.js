@@ -59,7 +59,18 @@ function checkYamlOutput(key, text, isOpenClash, noIcons) {
   const wanted = target === 'REJECT' ? 'REJECT' : (isOpenClash ? (id[target] || target) : target);
   if (actual !== wanted) fail(key + ': ' + domain + ' target expected ' + wanted + ', got ' + (actual || 'missing'));
  }
- const routes = parseRouteLines(text).join('\n');
+ const routeLines = parseRouteLines(text);
+ const routes = routeLines.join('\n');
+ const validTargets = new Set([...groups, 'DIRECT', 'REJECT', 'PASS']);
+ for (const line of routeLines) {
+  const raw = line.trim().replace(/^-\\s*/, '');
+  const parts = raw.split(',');
+  let target;
+  if (parts[0] === 'MATCH') target = parts[1];
+  else if (['DOMAIN','DOMAIN-SUFFIX','RULE-SET','GEOIP'].includes(parts[0])) target = parts[2];
+  if (target && !validTargets.has(target)) fail(key + ': rule target is not a defined group or builtin: ' + target);
+  if (parts[0] === 'RULE-SET' && !providersFound.has(parts[1])) fail(key + ': rule references undefined provider ' + parts[1]);
+ }
  const order = ['mtalk.google.com','RULE-SET,' + prefix + 'reject','location.googleapis.com','play.googleapis.com','muse.ai','openai.com'].map(x => routes.indexOf(x));
  if (order.some(x => x < 0) || order.some((x,i) => i && x <= order[i-1])) fail(key + ': special rule order is incorrect');
  for (const group of ['Apple','PayPal','PlayStation']) {
@@ -81,11 +92,11 @@ checkYamlOutput('Gonzalez', files.gonzalez, false, true);
 if (files.openclash.replace(/^\[YAML\]\s*\n/, '') !== files.openclashYaml) fail('OpenClash .conf and .yaml payloads differ');
 if (files.xui.includes('[YAML]')) fail('3x-ui output must be a plain YAML fragment');
 const runtime = vm.runInNewContext(files.flclash + '\nmain;');
-const sample = runtime({ proxies:[{name:'V4-TEST-NODE',type:'ss'}], tun:{stack:'system',mtu:1400,device:'test0','include-package':['com.example']} , 'proxy-groups':[] });
+const sample = runtime({ proxies:[{name:'V4-TEST-NODE',type:'ss'},{name:'SG-HY2',type:'hysteria2','skip-cert-verify':true,sni:'wrong.example'}], tun:{stack:'system',mtu:1400,device:'test0','include-package':['com.example']} , 'proxy-groups':[] });
 if (sample.rules.length !== 187) fail('FlClash runtime expected 187 rules, got ' + sample.rules.length);
 if (!sample.tun || sample.tun.stack !== 'mips' || sample.tun.mtu !== 1400 || sample.tun.device !== 'test0' || !sample.tun['include-package']) fail('FlClash TUN merge failed to preserve user options');
-const hy2 = sample.proxies.find(p => p.name === 'V4-TEST-NODE');
-if (hy2 && hy2['skip-cert-verify'] === true) fail('Unexpected TLS verification bypass');
+const hy2 = sample.proxies.find(p => p.name === 'SG-HY2');
+if (!hy2 || hy2['skip-cert-verify'] !== false || hy2.sni !== 'sg.886.cc.cd') fail('SG-HY2 SNI / certificate verification patch failed');
 const routeText = sample.rules.join('\n');
 for (const [domain,target] of expected) {
  const rule = sample.rules.find(r => r.includes(',' + domain + ',') || r.startsWith('DOMAIN,' + domain + ','));
@@ -96,5 +107,8 @@ const orderFns = ['DOMAIN-SUFFIX,mtalk.google.com,','RULE-SET,reject,','DOMAIN,l
 const orderPos = orderFns.map(x => sample.rules.findIndex(r => r.startsWith(x)));
 if (orderPos.some(x => x < 0) || orderPos.some((x,i) => i && x <= orderPos[i-1])) fail('FlClash runtime special rule order is incorrect');
 if (!sample.proxies.length || sample['proxy-groups'].length !== 26) fail('FlClash runtime group/node construction failed');
+const runtimeGroups = new Set(sample['proxy-groups'].map(g => g.name));
+const runtimeTargets = new Set([...runtimeGroups, ...sample.proxies.map(p => p.name), 'DIRECT', 'REJECT', 'PASS']);
+for (const g of sample['proxy-groups']) for (const p of g.proxies || []) if (!runtimeTargets.has(p)) fail('FlClash group ' + g.name + ' references missing target ' + p);
 if (errors.length) { for (const e of errors) console.error('FAIL: ' + e); process.exit(1); }
 console.log('v4.0 validation passed: 19 business groups, 15 providers, 164 unique domain routes, 187 total rules, four platform outputs.');
