@@ -284,194 +284,194 @@ function main(config) {
   // ============================================================
 
   const SERVICES = {
-    "YouTube": [
-      "youtube.com",
-      "youtu.be",
-      "ytimg.com",
-      "youtube-nocookie.com",
-      "googlevideo.com",
-      "ggpht.com"
-    ],
-    "AI": [
-      "openai.com",
-      "chatgpt.com",
-      "oaistatic.com",
-      "oaiusercontent.com",
-      "anthropic.com",
-      "claude.ai",
-      "claudeusercontent.com",
-      "gemini.google.com",
-      "generativelanguage.googleapis.com",
-      "aistudio.google.com",
-      "ai.google.dev",
-      "copilot.microsoft.com",
-      "perplexity.ai",
-      "poe.com",
-      "huggingface.co"
-    ],
-    "GitHub": [
-      "github.com",
-      "githubusercontent.com",
-      "githubassets.com",
-      "github.io",
-      "github.dev",
-      "github.blog",
-      "raw.githubusercontent.com",
-      "objects.githubusercontent.com"
-    ],
-    "Microsoft": [
-      "microsoft.com",
-      "microsoftonline.com",
-      "microsoft365.com",
-      "office.com",
-      "office.net",
-      "live.com",
-      "outlook.com",
-      "windows.com",
-      "windowsupdate.com",
-      "xbox.com",
-      "xboxlive.com",
-      "bing.com",
-      "msn.com",
-      "onedrive.com",
-      "sharepoint.com",
-      "azure.com",
-      "visualstudio.com"
-    ],
-    "PlayStation": [
-      "playstation.com",
-      "playstation.net",
-      "playstation.org",
-      "sonyentertainmentnetwork.com",
-      "sony.com",
-      "sie.com"
-    ],
-    "Apple": [
-      "apple.com",
-      "icloud.com",
-      "icloud-content.com",
-      "mzstatic.com",
-      "apple-cloudkit.com",
-      "apple-dns.net",
-      "itunes.com",
-      "itunes.apple.com",
-      "apps.apple.com"
-    ],
-    "Telegram": [
-      "t.me",
-      "telegram.org",
-      "telegram.me",
-      "telegram.dog",
-      "telegra.ph",
-      "tdesktop.com"
-    ],
-    "Twitter": [
-      "x.com",
-      "twitter.com",
-      "t.co",
-      "twimg.com",
-      "twittercdn.com"
-    ],
-    "Meta": [
-      "facebook.com",
-      "facebook.net",
-      "fb.com",
-      "fbcdn.net",
-      "instagram.com",
-      "cdninstagram.com",
-      "threads.net",
-      "messenger.com",
-      "whatsapp.com",
-      "whatsapp.net"
-    ],
-    "TikTok": [
-      "tiktok.com",
-      "tiktokv.com",
-      "tiktokcdn.com",
-      "tiktokcdn-us.com",
-      "byteoversea.com",
-      "ibytedtos.com",
-      "musical.ly",
-      "ttwstatic.com"
-    ],
-    "Netflix": [
-      "netflix.com",
-      "netflix.net",
-      "nflxext.com",
-      "nflximg.com",
-      "nflximg.net",
-      "nflxvideo.net",
-      "nflxso.net",
-      "nflxsearch.net"
-    ],
-    "Disney+": [
-      "disneyplus.com",
-      "disney-plus.net",
-      "disneystreaming.com",
-      "bamgrid.com",
-      "dssott.com",
-      "starott.com"
-    ],
-    "Spotify": [
-      "spotify.com",
-      "scdn.co",
-      "spotifycdn.com",
-      "spotifycdn.net",
-      "pscdn.co"
-    ],
-    "Steam": [
-      "steampowered.com",
-      "steamcommunity.com",
-      "steamstatic.com",
-      "steamcontent.com",
-      "steam-chat.com",
-      "steamgames.com",
-      "steamusercontent.com",
-      "steam.tv"
-    ],
-    "Emby": [
-      "emby.media",
-      "emby.9527.new.tg",
-      "feimu.tv"
-    ],
-    "PikPak": [
-      "mypikpak.com",
-      "pikpak.me",
-      "mypikpak.net"
-    ],
-    "PayPal": [
-      "paypal.com",
-      "paypalobjects.com",
-      "paypal.me"
-    ],
-    "加密货币": [
-      "binance.com",
-      "binance.org",
-      "coinbase.com",
-      "kraken.com",
-      "okx.com",
-      "bybit.com",
-      "kucoin.com"
-    ],
-    "Google": [
-      "google.com",
-      "google.com.hk",
-      "google.de",
-      "google.co.jp",
-      "google.com.sg",
-      "dns.google",
-      "googleapis.com",
-      "gstatic.com",
-      "googleusercontent.com",
-      "android.com",
-      "android.clients.google.com",
-      "play.google.com",
-      "play.googleapis.com",
-      "services.googleapis.cn",
-      "gvt1.com",
-      "gvt2.com"
-    ]
-  };
+  "YouTube": [
+    "youtube.com",
+    "youtu.be",
+    "ytimg.com",
+    "youtube-nocookie.com",
+    "googlevideo.com",
+    "ggpht.com"
+  ],
+  "AI": [
+    "openai.com",
+    "chatgpt.com",
+    "oaistatic.com",
+    "oaiusercontent.com",
+    "anthropic.com",
+    "claude.ai",
+    "claudeusercontent.com",
+    "gemini.google.com",
+    "generativelanguage.googleapis.com",
+    "aistudio.google.com",
+    "ai.google.dev",
+    "copilot.microsoft.com",
+    "perplexity.ai",
+    "poe.com",
+    "huggingface.co"
+  ],
+  "GitHub": [
+    "github.com",
+    "githubusercontent.com",
+    "githubassets.com",
+    "github.io",
+    "github.dev",
+    "github.blog",
+    "raw.githubusercontent.com",
+    "objects.githubusercontent.com"
+  ],
+  "Microsoft": [
+    "microsoft.com",
+    "microsoftonline.com",
+    "microsoft365.com",
+    "office.com",
+    "office.net",
+    "live.com",
+    "outlook.com",
+    "windows.com",
+    "windowsupdate.com",
+    "xbox.com",
+    "xboxlive.com",
+    "bing.com",
+    "msn.com",
+    "onedrive.com",
+    "sharepoint.com",
+    "azure.com",
+    "visualstudio.com"
+  ],
+  "PlayStation": [
+    "playstation.com",
+    "playstation.net",
+    "playstation.org",
+    "sonyentertainmentnetwork.com",
+    "sony.com",
+    "sie.com"
+  ],
+  "Apple": [
+    "apple.com",
+    "icloud.com",
+    "icloud-content.com",
+    "mzstatic.com",
+    "apple-cloudkit.com",
+    "apple-dns.net",
+    "itunes.com",
+    "itunes.apple.com",
+    "apps.apple.com"
+  ],
+  "Telegram": [
+    "t.me",
+    "telegram.org",
+    "telegram.me",
+    "telegram.dog",
+    "telegra.ph",
+    "tdesktop.com"
+  ],
+  "Twitter": [
+    "x.com",
+    "twitter.com",
+    "t.co",
+    "twimg.com",
+    "twittercdn.com"
+  ],
+  "Meta": [
+    "facebook.com",
+    "facebook.net",
+    "fb.com",
+    "fbcdn.net",
+    "instagram.com",
+    "cdninstagram.com",
+    "threads.net",
+    "messenger.com",
+    "whatsapp.com",
+    "whatsapp.net"
+  ],
+  "TikTok": [
+    "tiktok.com",
+    "tiktokv.com",
+    "tiktokcdn.com",
+    "tiktokcdn-us.com",
+    "byteoversea.com",
+    "ibytedtos.com",
+    "musical.ly",
+    "ttwstatic.com"
+  ],
+  "Netflix": [
+    "netflix.com",
+    "netflix.net",
+    "nflxext.com",
+    "nflximg.com",
+    "nflximg.net",
+    "nflxvideo.net",
+    "nflxso.net",
+    "nflxsearch.net"
+  ],
+  "Disney+": [
+    "disneyplus.com",
+    "disney-plus.net",
+    "disneystreaming.com",
+    "bamgrid.com",
+    "dssott.com",
+    "starott.com"
+  ],
+  "Spotify": [
+    "spotify.com",
+    "scdn.co",
+    "spotifycdn.com",
+    "spotifycdn.net",
+    "pscdn.co"
+  ],
+  "Steam": [
+    "steampowered.com",
+    "steamcommunity.com",
+    "steamstatic.com",
+    "steamcontent.com",
+    "steam-chat.com",
+    "steamgames.com",
+    "steamusercontent.com",
+    "steam.tv"
+  ],
+  "Emby": [
+    "emby.media",
+    "emby.9527.new.tg",
+    "feimu.tv"
+  ],
+  "PikPak": [
+    "mypikpak.com",
+    "pikpak.me",
+    "mypikpak.net"
+  ],
+  "PayPal": [
+    "paypal.com",
+    "paypalobjects.com",
+    "paypal.me"
+  ],
+  "加密货币": [
+    "binance.com",
+    "binance.org",
+    "coinbase.com",
+    "kraken.com",
+    "okx.com",
+    "bybit.com",
+    "kucoin.com"
+  ],
+  "Google": [
+    "google.com",
+    "google.com.hk",
+    "google.de",
+    "google.co.jp",
+    "google.com.sg",
+    "dns.google",
+    "googleapis.com",
+    "gstatic.com",
+    "googleusercontent.com",
+    "android.com",
+    "android.clients.google.com",
+    "play.google.com",
+    "play.googleapis.com",
+    "services.googleapis.cn",
+    "gvt1.com",
+    "gvt2.com"
+  ]
+};
 
   // ============================================================
   // 六、FCM 推送域名
