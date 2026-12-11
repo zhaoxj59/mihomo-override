@@ -625,6 +625,13 @@ function main(config) {
     ...otherGroups
   ];
 
+  // 确保所有策略组均可手动选择 DIRECT；已存在的 DIRECT 不重复添加。
+  config["proxy-groups"].forEach(group => {
+    if (Array.isArray(group.proxies) && !group.proxies.includes("DIRECT")) {
+      group.proxies.push("DIRECT");
+    }
+  });
+
   // ============================================================
   // 九、Loyalsoldier 官方 13 个规则集
   // ============================================================
