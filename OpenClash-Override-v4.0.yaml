@@ -1,0 +1,434 @@
++rule-providers:
+  "V4-reject":
+    type: http
+    behavior: domain
+    format: yaml
+    path: "./ruleset/loyalsoldier-reject.yaml"
+    url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/reject.txt"
+    interval: 86400
+  "V4-icloud":
+    type: http
+    behavior: domain
+    format: yaml
+    path: "./ruleset/loyalsoldier-icloud.yaml"
+    url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/icloud.txt"
+    interval: 86400
+  "V4-apple":
+    type: http
+    behavior: domain
+    format: yaml
+    path: "./ruleset/loyalsoldier-apple.yaml"
+    url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/apple.txt"
+    interval: 86400
+  "V4-google":
+    type: http
+    behavior: domain
+    format: yaml
+    path: "./ruleset/loyalsoldier-google.yaml"
+    url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/google.txt"
+    interval: 86400
+  "V4-proxy":
+    type: http
+    behavior: domain
+    format: yaml
+    path: "./ruleset/loyalsoldier-proxy.yaml"
+    url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/proxy.txt"
+    interval: 86400
+  "V4-direct":
+    type: http
+    behavior: domain
+    format: yaml
+    path: "./ruleset/loyalsoldier-direct.yaml"
+    url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/direct.txt"
+    interval: 86400
+  "V4-private":
+    type: http
+    behavior: domain
+    format: yaml
+    path: "./ruleset/loyalsoldier-private.yaml"
+    url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/private.txt"
+    interval: 86400
+  "V4-gfw":
+    type: http
+    behavior: domain
+    format: yaml
+    path: "./ruleset/loyalsoldier-gfw.yaml"
+    url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/gfw.txt"
+    interval: 86400
+  "V4-tld-not-cn":
+    type: http
+    behavior: domain
+    format: yaml
+    path: "./ruleset/loyalsoldier-tld-not-cn.yaml"
+    url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/tld-not-cn.txt"
+    interval: 86400
+  "V4-telegramcidr":
+    type: http
+    behavior: ipcidr
+    format: yaml
+    path: "./ruleset/loyalsoldier-telegramcidr.yaml"
+    url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/telegramcidr.txt"
+    interval: 86400
+  "V4-lancidr":
+    type: http
+    behavior: ipcidr
+    format: yaml
+    path: "./ruleset/loyalsoldier-lancidr.yaml"
+    url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/lancidr.txt"
+    interval: 86400
+  "V4-cncidr":
+    type: http
+    behavior: ipcidr
+    format: yaml
+    path: "./ruleset/loyalsoldier-cncidr.yaml"
+    url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/cncidr.txt"
+    interval: 86400
+  "V4-applications":
+    type: http
+    behavior: classical
+    format: yaml
+    path: "./ruleset/loyalsoldier-applications.yaml"
+    url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/applications.txt"
+    interval: 86400
+  "V4-ads-meta":
+    type: http
+    behavior: domain
+    format: mrs
+    path: "./ruleset/category-ads-all.mrs"
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs"
+    interval: 86400
+  "V4-geosite-cn":
+    type: http
+    behavior: domain
+    format: mrs
+    path: "./ruleset/geosite-cn.mrs"
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs"
+    interval: 86400
+
++proxy-groups:
+- name: "V4-Region"
+  type: select
+  include-all-proxies: true
+- name: "V4-YouTube"
+  type: select
+  proxies:
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-AI"
+  type: select
+  proxies:
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-GitHub"
+  type: select
+  proxies:
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-Microsoft"
+  type: select
+  proxies:
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-PlayStation"
+  type: select
+  proxies:
+    - "DIRECT"
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-Apple"
+  type: select
+  proxies:
+    - "DIRECT"
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-Telegram"
+  type: select
+  proxies:
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-Twitter"
+  type: select
+  proxies:
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-Meta"
+  type: select
+  proxies:
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-TikTok"
+  type: select
+  proxies:
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-Netflix"
+  type: select
+  proxies:
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-DisneyPlus"
+  type: select
+  proxies:
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-Spotify"
+  type: select
+  proxies:
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-Steam"
+  type: select
+  proxies:
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-Emby"
+  type: select
+  proxies:
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-PikPak"
+  type: select
+  proxies:
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-PayPal"
+  type: select
+  proxies:
+    - "DIRECT"
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-Crypto"
+  type: select
+  proxies:
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-Google"
+  type: select
+  proxies:
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-FCM"
+  type: select
+  proxies:
+    - "V4-Google"
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-Muse"
+  type: select
+  proxies:
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-Domestic"
+  type: select
+  proxies:
+    - "DIRECT"
+    - "V4-Region"
+  include-all-proxies: true
+- name: "V4-International"
+  type: select
+  proxies:
+    - "V4-Region"
+    - "DIRECT"
+  include-all-proxies: true
+- name: "V4-Fallback"
+  type: select
+  proxies:
+    - "V4-International"
+    - "V4-Domestic"
+    - "V4-Region"
+    - "DIRECT"
+  include-all-proxies: true
+- name: "V4-Ads"
+  type: select
+  proxies:
+    - "REJECT"
+    - "DIRECT"
+
++rules:
+- RULE-SET,V4-private,DIRECT
+- DOMAIN-SUFFIX,mtalk.google.com,V4-FCM
+- DOMAIN-SUFFIX,alt1-mtalk.google.com,V4-FCM
+- DOMAIN-SUFFIX,alt2-mtalk.google.com,V4-FCM
+- DOMAIN-SUFFIX,alt3-mtalk.google.com,V4-FCM
+- DOMAIN-SUFFIX,alt4-mtalk.google.com,V4-FCM
+- DOMAIN-SUFFIX,alt5-mtalk.google.com,V4-FCM
+- DOMAIN-SUFFIX,alt6-mtalk.google.com,V4-FCM
+- DOMAIN-SUFFIX,alt7-mtalk.google.com,V4-FCM
+- DOMAIN-SUFFIX,alt8-mtalk.google.com,V4-FCM
+- RULE-SET,V4-reject,V4-Ads
+- RULE-SET,V4-ads-meta,V4-Ads
+- DOMAIN,location.googleapis.com,REJECT
+- DOMAIN-SUFFIX,services.googleapis.cn,V4-Google
+- DOMAIN-SUFFIX,android.clients.google.com,V4-Google
+- DOMAIN-SUFFIX,play.googleapis.com,V4-Google
+- DOMAIN-SUFFIX,play.google.com,V4-Google
+- DOMAIN-SUFFIX,googleapis.cn,V4-Google
+- DOMAIN-SUFFIX,gvt1.com,V4-Google
+- DOMAIN-SUFFIX,gvt2.com,V4-Google
+- DOMAIN-SUFFIX,muse.ai,V4-Muse
+- DOMAIN-SUFFIX,meta.ai,V4-Muse
+- DOMAIN-SUFFIX,metaaivm.com,V4-Muse
+- DOMAIN-SUFFIX,hatch.metaaivm.com,V4-Muse
+- DOMAIN-SUFFIX,youtube.com,V4-YouTube
+- DOMAIN-SUFFIX,youtu.be,V4-YouTube
+- DOMAIN-SUFFIX,ytimg.com,V4-YouTube
+- DOMAIN-SUFFIX,youtube-nocookie.com,V4-YouTube
+- DOMAIN-SUFFIX,googlevideo.com,V4-YouTube
+- DOMAIN-SUFFIX,ggpht.com,V4-YouTube
+- DOMAIN-SUFFIX,openai.com,V4-AI
+- DOMAIN-SUFFIX,chatgpt.com,V4-AI
+- DOMAIN-SUFFIX,oaistatic.com,V4-AI
+- DOMAIN-SUFFIX,oaiusercontent.com,V4-AI
+- DOMAIN-SUFFIX,anthropic.com,V4-AI
+- DOMAIN-SUFFIX,claude.ai,V4-AI
+- DOMAIN-SUFFIX,claudeusercontent.com,V4-AI
+- DOMAIN-SUFFIX,gemini.google.com,V4-AI
+- DOMAIN-SUFFIX,generativelanguage.googleapis.com,V4-AI
+- DOMAIN-SUFFIX,aistudio.google.com,V4-AI
+- DOMAIN-SUFFIX,ai.google.dev,V4-AI
+- DOMAIN-SUFFIX,copilot.microsoft.com,V4-AI
+- DOMAIN-SUFFIX,perplexity.ai,V4-AI
+- DOMAIN-SUFFIX,poe.com,V4-AI
+- DOMAIN-SUFFIX,huggingface.co,V4-AI
+- DOMAIN-SUFFIX,github.com,V4-GitHub
+- DOMAIN-SUFFIX,githubusercontent.com,V4-GitHub
+- DOMAIN-SUFFIX,githubassets.com,V4-GitHub
+- DOMAIN-SUFFIX,github.io,V4-GitHub
+- DOMAIN-SUFFIX,github.dev,V4-GitHub
+- DOMAIN-SUFFIX,github.blog,V4-GitHub
+- DOMAIN-SUFFIX,raw.githubusercontent.com,V4-GitHub
+- DOMAIN-SUFFIX,objects.githubusercontent.com,V4-GitHub
+- DOMAIN-SUFFIX,microsoft.com,V4-Microsoft
+- DOMAIN-SUFFIX,microsoftonline.com,V4-Microsoft
+- DOMAIN-SUFFIX,microsoft365.com,V4-Microsoft
+- DOMAIN-SUFFIX,office.com,V4-Microsoft
+- DOMAIN-SUFFIX,office.net,V4-Microsoft
+- DOMAIN-SUFFIX,live.com,V4-Microsoft
+- DOMAIN-SUFFIX,outlook.com,V4-Microsoft
+- DOMAIN-SUFFIX,windows.com,V4-Microsoft
+- DOMAIN-SUFFIX,windowsupdate.com,V4-Microsoft
+- DOMAIN-SUFFIX,xbox.com,V4-Microsoft
+- DOMAIN-SUFFIX,xboxlive.com,V4-Microsoft
+- DOMAIN-SUFFIX,bing.com,V4-Microsoft
+- DOMAIN-SUFFIX,msn.com,V4-Microsoft
+- DOMAIN-SUFFIX,onedrive.com,V4-Microsoft
+- DOMAIN-SUFFIX,sharepoint.com,V4-Microsoft
+- DOMAIN-SUFFIX,azure.com,V4-Microsoft
+- DOMAIN-SUFFIX,visualstudio.com,V4-Microsoft
+- DOMAIN-SUFFIX,playstation.com,V4-PlayStation
+- DOMAIN-SUFFIX,playstation.net,V4-PlayStation
+- DOMAIN-SUFFIX,playstation.org,V4-PlayStation
+- DOMAIN-SUFFIX,sonyentertainmentnetwork.com,V4-PlayStation
+- DOMAIN-SUFFIX,sony.com,V4-PlayStation
+- DOMAIN-SUFFIX,sie.com,V4-PlayStation
+- DOMAIN-SUFFIX,apple.com,V4-Apple
+- DOMAIN-SUFFIX,icloud.com,V4-Apple
+- DOMAIN-SUFFIX,icloud-content.com,V4-Apple
+- DOMAIN-SUFFIX,mzstatic.com,V4-Apple
+- DOMAIN-SUFFIX,apple-cloudkit.com,V4-Apple
+- DOMAIN-SUFFIX,apple-dns.net,V4-Apple
+- DOMAIN-SUFFIX,itunes.com,V4-Apple
+- DOMAIN-SUFFIX,itunes.apple.com,V4-Apple
+- DOMAIN-SUFFIX,apps.apple.com,V4-Apple
+- DOMAIN-SUFFIX,t.me,V4-Telegram
+- DOMAIN-SUFFIX,telegram.org,V4-Telegram
+- DOMAIN-SUFFIX,telegram.me,V4-Telegram
+- DOMAIN-SUFFIX,telegram.dog,V4-Telegram
+- DOMAIN-SUFFIX,telegra.ph,V4-Telegram
+- DOMAIN-SUFFIX,tdesktop.com,V4-Telegram
+- DOMAIN-SUFFIX,x.com,V4-Twitter
+- DOMAIN-SUFFIX,twitter.com,V4-Twitter
+- DOMAIN-SUFFIX,t.co,V4-Twitter
+- DOMAIN-SUFFIX,twimg.com,V4-Twitter
+- DOMAIN-SUFFIX,twittercdn.com,V4-Twitter
+- DOMAIN-SUFFIX,facebook.com,V4-Meta
+- DOMAIN-SUFFIX,facebook.net,V4-Meta
+- DOMAIN-SUFFIX,fb.com,V4-Meta
+- DOMAIN-SUFFIX,fbcdn.net,V4-Meta
+- DOMAIN-SUFFIX,instagram.com,V4-Meta
+- DOMAIN-SUFFIX,cdninstagram.com,V4-Meta
+- DOMAIN-SUFFIX,threads.net,V4-Meta
+- DOMAIN-SUFFIX,messenger.com,V4-Meta
+- DOMAIN-SUFFIX,whatsapp.com,V4-Meta
+- DOMAIN-SUFFIX,whatsapp.net,V4-Meta
+- DOMAIN-SUFFIX,tiktok.com,V4-TikTok
+- DOMAIN-SUFFIX,tiktokv.com,V4-TikTok
+- DOMAIN-SUFFIX,tiktokcdn.com,V4-TikTok
+- DOMAIN-SUFFIX,tiktokcdn-us.com,V4-TikTok
+- DOMAIN-SUFFIX,byteoversea.com,V4-TikTok
+- DOMAIN-SUFFIX,ibytedtos.com,V4-TikTok
+- DOMAIN-SUFFIX,musical.ly,V4-TikTok
+- DOMAIN-SUFFIX,ttwstatic.com,V4-TikTok
+- DOMAIN-SUFFIX,netflix.com,V4-Netflix
+- DOMAIN-SUFFIX,netflix.net,V4-Netflix
+- DOMAIN-SUFFIX,nflxext.com,V4-Netflix
+- DOMAIN-SUFFIX,nflximg.com,V4-Netflix
+- DOMAIN-SUFFIX,nflximg.net,V4-Netflix
+- DOMAIN-SUFFIX,nflxvideo.net,V4-Netflix
+- DOMAIN-SUFFIX,nflxso.net,V4-Netflix
+- DOMAIN-SUFFIX,nflxsearch.net,V4-Netflix
+- DOMAIN-SUFFIX,disneyplus.com,V4-DisneyPlus
+- DOMAIN-SUFFIX,disney-plus.net,V4-DisneyPlus
+- DOMAIN-SUFFIX,disneystreaming.com,V4-DisneyPlus
+- DOMAIN-SUFFIX,bamgrid.com,V4-DisneyPlus
+- DOMAIN-SUFFIX,dssott.com,V4-DisneyPlus
+- DOMAIN-SUFFIX,starott.com,V4-DisneyPlus
+- DOMAIN-SUFFIX,spotify.com,V4-Spotify
+- DOMAIN-SUFFIX,scdn.co,V4-Spotify
+- DOMAIN-SUFFIX,spotifycdn.com,V4-Spotify
+- DOMAIN-SUFFIX,spotifycdn.net,V4-Spotify
+- DOMAIN-SUFFIX,pscdn.co,V4-Spotify
+- DOMAIN-SUFFIX,steampowered.com,V4-Steam
+- DOMAIN-SUFFIX,steamcommunity.com,V4-Steam
+- DOMAIN-SUFFIX,steamstatic.com,V4-Steam
+- DOMAIN-SUFFIX,steamcontent.com,V4-Steam
+- DOMAIN-SUFFIX,steam-chat.com,V4-Steam
+- DOMAIN-SUFFIX,steamgames.com,V4-Steam
+- DOMAIN-SUFFIX,steamusercontent.com,V4-Steam
+- DOMAIN-SUFFIX,steam.tv,V4-Steam
+- DOMAIN-SUFFIX,emby.media,V4-Emby
+- DOMAIN-SUFFIX,emby.9527.new.tg,V4-Emby
+- DOMAIN-SUFFIX,feimu.tv,V4-Emby
+- DOMAIN-SUFFIX,mypikpak.com,V4-PikPak
+- DOMAIN-SUFFIX,pikpak.me,V4-PikPak
+- DOMAIN-SUFFIX,mypikpak.net,V4-PikPak
+- DOMAIN-SUFFIX,paypal.com,V4-PayPal
+- DOMAIN-SUFFIX,paypalobjects.com,V4-PayPal
+- DOMAIN-SUFFIX,paypal.me,V4-PayPal
+- DOMAIN-SUFFIX,binance.com,V4-Crypto
+- DOMAIN-SUFFIX,binance.org,V4-Crypto
+- DOMAIN-SUFFIX,coinbase.com,V4-Crypto
+- DOMAIN-SUFFIX,kraken.com,V4-Crypto
+- DOMAIN-SUFFIX,okx.com,V4-Crypto
+- DOMAIN-SUFFIX,bybit.com,V4-Crypto
+- DOMAIN-SUFFIX,kucoin.com,V4-Crypto
+- DOMAIN-SUFFIX,google.com,V4-Google
+- DOMAIN-SUFFIX,google.com.hk,V4-Google
+- DOMAIN-SUFFIX,google.de,V4-Google
+- DOMAIN-SUFFIX,google.co.jp,V4-Google
+- DOMAIN-SUFFIX,google.com.sg,V4-Google
+- DOMAIN-SUFFIX,dns.google,V4-Google
+- DOMAIN-SUFFIX,googleapis.com,V4-Google
+- DOMAIN-SUFFIX,gstatic.com,V4-Google
+- DOMAIN-SUFFIX,googleusercontent.com,V4-Google
+- DOMAIN-SUFFIX,android.com,V4-Google
+- DOMAIN-SUFFIX,android.clients.google.com,V4-Google
+- DOMAIN-SUFFIX,play.google.com,V4-Google
+- DOMAIN-SUFFIX,play.googleapis.com,V4-Google
+- DOMAIN-SUFFIX,services.googleapis.cn,V4-Google
+- DOMAIN-SUFFIX,gvt1.com,V4-Google
+- DOMAIN-SUFFIX,gvt2.com,V4-Google
+- RULE-SET,V4-icloud,V4-Apple
+- RULE-SET,V4-apple,DIRECT
+- RULE-SET,V4-google,V4-Google
+- RULE-SET,V4-telegramcidr,V4-Telegram,no-resolve
+- RULE-SET,V4-direct,V4-Domestic
+- RULE-SET,V4-geosite-cn,V4-Domestic
+- RULE-SET,V4-cncidr,V4-Domestic
+- RULE-SET,V4-lancidr,DIRECT,no-resolve
+- RULE-SET,V4-applications,DIRECT
+- RULE-SET,V4-proxy,V4-International
+- RULE-SET,V4-gfw,V4-International
+- RULE-SET,V4-tld-not-cn,V4-International
+- GEOIP,CN,V4-Domestic
+- MATCH,V4-Fallback

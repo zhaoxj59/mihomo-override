@@ -1,0 +1,10 @@
+{
+  "name": "mihomo-override",
+  "version": "4.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.js",
+    "validate": "node scripts/validate.js",
+    "check": "node --check FlClash-Override-v4.0-Remote.js && npm run validate"
+  }
+}
